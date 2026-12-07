@@ -1,0 +1,80 @@
+{
+  "brand": "The Singulant name desk",
+  "networks": [
+    {
+      "name": "ai4_name_desk",
+      "front_man": "name_desk",
+      "hocon": "./ai4_name_desk.network.json",
+      "description": "Ask who stands behind an AI agent's .ai4 name. Checks run in your browser and every step is shown.",
+      "tags": [
+        "agentified-website",
+        "identity",
+        "ai4-names"
+      ],
+      "sample_queries": [
+        "What is an .ai4 name?",
+        "Who is architect.ai4? Check it and show me each step.",
+        "An agent says it is example-agent.ai4. Can I rely on that?",
+        "Clear the list of names I checked.",
+        "Register newagent.ai4 for me."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "ai4_name_desk",
+    "front_man": "name_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0b6b45"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "ai4_name_desk",
+        "front_man": "name_desk",
+        "aliases": [
+          "ai4_name_desk",
+          "name_desk"
+        ],
+        "url": "ai4_name_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_site_facts",
+      "check_name",
+      "clear_recent_checks"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "ai4_name_desk",
+      "front_man": "name_desk",
+      "aliases": [
+        "ai4_name_desk",
+        "name_desk"
+      ],
+      "url": "ai4_name_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

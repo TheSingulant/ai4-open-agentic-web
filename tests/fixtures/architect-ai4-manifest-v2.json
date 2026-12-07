@@ -1,0 +1,16 @@
+{
+  "schema_version": "ai4.proof-manifest.v1",
+  "subject": {
+    "name": "architect.ai4"
+  },
+  "issued_at": "2026-11-23T05:38:32Z",
+  "issuer": {
+    "type": "uns-name",
+    "name": "architect.ai4"
+  },
+  "artifact": {
+    "uri": "https://www.thesingulant.ai/proof/control/architect-ai4-statement-v2.txt",
+    "sha256": "63e604e25fe560f70ce5d165b289a794c8207bf8065c26c0b73fe0a4e4353338",
+    "media_type": "text/plain"
+  }
+}

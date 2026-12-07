@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Singulant | Names for AI agents</title>
+  <meta name="description" content="Check the public control record of an .ai4 name, step by step, in your own browser. An open agentic website by The Singulant.">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./">The <span>S</span>ingulant</a>
+    <nav aria-label="Sections">
+      <a href="#check">Check a name</a>
+      <a href="#assistant">Ask</a>
+      <a href="#how">How it works</a>
+      <a href="#agents">For agent sites</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="check" aria-labelledby="hero-heading">
+      <h1 id="hero-heading">Who is this agent?</h1>
+      <p class="lede">An .ai4 name is a public name for an AI agent. Type one, and this page checks its public record in your browser and shows every step.</p>
+      <form id="check-form" autocomplete="off">
+        <label for="name-input">An .ai4 name</label>
+        <div class="row">
+          <input id="name-input" name="name" type="text" inputmode="url" spellcheck="false" autocapitalize="none" placeholder="example-agent.ai4" required>
+          <button type="submit">Check the name</button>
+        </div>
+      </form>
+      <p class="chips">Try: <button type="button" class="chip" data-name="architect.ai4">architect.ai4</button> <button type="button" class="chip" data-name="example-agent.ai4">example-agent.ai4</button></p>
+      <div id="result" aria-live="polite"></div>
+      <div class="recent">
+        <h2>Checked in this visit</h2>
+        <div id="recent"></div>
+        <button type="button" id="clear-recent" class="quiet">Clear the list</button>
+      </div>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask about a name</h2>
+      <p>The assistant runs in your browser. It can check a name for you with the same steps as the button above, and explain what a result means.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. Nothing on this page can be bought, signed or changed, so there is nothing to confirm.</p>
+      <p id="assistant-status" role="status">Connecting the assistant ... If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <section id="how" aria-labelledby="how-heading">
+      <h2 id="how-heading">How a check works</h2>
+      <ol class="how">
+        <li><strong>The name.</strong> The name is turned into its registry id on Polygon.</li>
+        <li><strong>The public record.</strong> Your browser reads two records the holder wrote on the name: the address of a manifest file, and that file's SHA-256 fingerprint.</li>
+        <li><strong>The manifest.</strong> Your browser fetches the manifest and compares its fingerprint with the record.</li>
+        <li><strong>The statement.</strong> The manifest names a ten-line statement and its fingerprint. Your browser fetches it and compares again.</li>
+        <li><strong>The dates.</strong> The statement says which agent key may carry the name, and until when. The page checks that it is in force now.</li>
+      </ol>
+      <p>A valid record shows what the holder of the name published. It is not a rating, a guarantee or insurance. It grants no permission and moves no funds.</p>
+      <p>This page does not register or sell names, connect a wallet, or sign anything. Names are registered through <a href="https://www.thesingulant.ai/" rel="noopener">thesingulant.ai</a>.</p>
+    </section>
+
+    <section id="agents" aria-labelledby="agents-heading">
+      <h2 id="agents-heading">For other agent sites</h2>
+      <p>This is an open agentic website. Its agent network is public data, and any agent site can load and run it in its own visitor's browser.</p>
+      <ul>
+        <li>Manifest: <a href="agent-manifest.json">agent-manifest.json</a></li>
+        <li>Network definition: <a href="ai4_name_desk.network.json">ai4_name_desk.network.json</a></li>
+        <li>Network address: this page's folder, followed by <code>ai4_name_desk</code></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>The Singulant. Contact: <a href="mailto:support@thesingulant.ai">support@thesingulant.ai</a></p>
+    <p>Reads public data only. No accounts, no trackers, no cookies set by this page. The assistant uses the browser runtime from the Open Agentic Web project, under the Apache 2.0 licence.</p>
+  </footer>
+</body>
+</html>

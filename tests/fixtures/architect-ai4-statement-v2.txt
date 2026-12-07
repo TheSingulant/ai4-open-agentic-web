@@ -1,0 +1,10 @@
+AI4 name control statement v1
+system: AI4 Authority (non-executing referee)
+name: architect.ai4
+chain: eip155:137
+referee_key: ee10a7ba02411488b59f07c8f90c27b6bec7ead0792a06aa6559cd06a066296e
+agent: ai4bot
+agent_key_id: 9e5122d1a3539a44d61c7381cedb668a8bdcaeba5f41ac3f244c67b8615b2499
+not_before: 2026-11-23T05:38:32Z
+expires_at: 2027-02-21T05:38:32Z
+The agent key above may carry this name in records signed by the referee key above. This grants no other permission and moves no funds.
