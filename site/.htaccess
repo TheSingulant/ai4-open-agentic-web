@@ -1,0 +1,33 @@
+# names.thesingulant.ai document folder. Kept in the repository and uploaded by the deploy workflow.
+# Sends CORS on root agent files only. Pair with .well-known/.htaccess and bridge/.htaccess.
+# Apache .htaccess cannot use <Directory>, so those two trees are handled in their own files.
+
+Options -Indexes
+
+<IfModule mod_mime.c>
+  AddType application/json .json
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  <FilesMatch "^(agent-manifest\.json|links\.json|agent-mcp\.json)$">
+    Header always set Access-Control-Allow-Origin "*"
+    Header always set Access-Control-Allow-Methods "GET, OPTIONS"
+    Header always set Access-Control-Allow-Headers "Content-Type"
+    Header always set Access-Control-Max-Age "86400"
+  </FilesMatch>
+  <FilesMatch "\.network\.json$">
+    Header always set Access-Control-Allow-Origin "*"
+    Header always set Access-Control-Allow-Methods "GET, OPTIONS"
+    Header always set Access-Control-Allow-Headers "Content-Type"
+    Header always set Access-Control-Max-Age "86400"
+  </FilesMatch>
+</IfModule>
+
+# Return 204 for CORS preflight on the root agent files only.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_METHOD} =OPTIONS
+  RewriteCond %{REQUEST_URI} (agent-manifest\.json|links\.json|agent-mcp\.json|\.network\.json)$ [NC]
+  RewriteRule ^ - [R=204,L]
+</IfModule>
