@@ -497,3 +497,24 @@ body > dialog button { margin-right: 8px; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* The Singulant top bar. First-party markup and styles, no scripts, no remote assets. The same bar runs on every Singulant project site. */
+.sgtb{box-sizing:border-box;background:#07100a;border-bottom:1px solid rgba(0,235,132,.22);color:#e7f2ec;font:13px/1 system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:0}
+.sgtb *{box-sizing:border-box}
+.sgtb .sgtb-in{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1240px;height:41px;margin:0 auto;padding:0 20px}
+.sgtb .sgtb-brand{color:#fff;font-size:14px;font-weight:650;line-height:1;text-decoration:none;white-space:nowrap;padding:6px 0;background:none}
+.sgtb .sgtb-brand:hover{color:#fff;background:none}
+.sgtb .sgtb-s{color:#00eb84}
+.sgtb .sgtb-links{display:flex;flex-wrap:nowrap;align-items:center;gap:2px;min-width:0;margin:0;padding:0;overflow-x:auto;scrollbar-width:none}
+.sgtb .sgtb-links::-webkit-scrollbar{display:none}
+.sgtb .sgtb-links a{display:inline-flex;align-items:center;height:28px;padding:0 10px;border:1px solid transparent;border-radius:999px;background:none;color:#c5d5cb;font-size:13px;line-height:1;text-decoration:none;white-space:nowrap}
+.sgtb .sgtb-links a:hover{color:#fff;background:rgba(255,255,255,.07)}
+.sgtb .sgtb-links a:focus-visible,.sgtb .sgtb-brand:focus-visible{outline:2px solid #00eb84;outline-offset:-2px}
+.sgtb .sgtb-links a[aria-current="page"]{color:#00eb84;background:rgba(0,235,132,.12);border-color:rgba(0,235,132,.45)}
+@media (max-width:700px){
+  .sgtb .sgtb-in{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;height:auto;padding:3px 8px 6px}
+  .sgtb .sgtb-brand{padding:6px 4px 5px}
+  .sgtb .sgtb-links{flex-wrap:wrap;gap:0;overflow:visible}
+  .sgtb .sgtb-links a{height:26px;padding:0 4px;font-size:11.5px}
+}
+@media print{.sgtb{display:none}}
