@@ -72,7 +72,7 @@ export class ActionRegistry {
     if (!/^[A-Za-z][\w-]{0,79}$/.test(name || "") || !description || typeof execute !== "function") throw new Error("Action requires name, description and execute function.");
     if (!["read", "write", "irreversible"].includes(effect) || !["local-only", "bridge", "top-level"].includes(availability)) throw new Error("Invalid action policy.");
     if (!Array.isArray(callerOrigins) || callerOrigins.some(o => o !== "*" && new URL(o).origin !== o)) throw new Error("callerOrigins must contain exact origins.");
-    if (!Number.isInteger(timeoutMs) || timeoutMs < 100 || timeoutMs > 300000) throw new Error("timeoutMs must be 100–300000.");
+    if (!Number.isInteger(timeoutMs) || timeoutMs < 100 || timeoutMs > 300000) throw new Error("timeoutMs must be from 100 to 300000.");
     checkSchema(inputSchema);
     if (inputSchema.type !== "object") throw new Error("Action input must be an object.");
     if (outputSchema) checkSchema(outputSchema);

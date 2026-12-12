@@ -1,4 +1,4 @@
-// ui.js — the themeable chat + execution-trace inspector.
+// ui.js: the themeable chat and execution-trace inspector.
 // Changed by agentic-web. See README.md in this folder for what changed.
 //
 // Renders three surfaces from the trace bus: a chat pane, a live network/origin
@@ -422,10 +422,10 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       ${theme.logo ? `<img class="ns-logo" src="${escapeHtml(theme.logo)}" alt="logo">` : ""}
       <div class="ns-title">${escapeHtml(manifest?.brand || net?.name || "neuro-san-web")}</div>
       ${engine.mockLLM
-        ? `<div class="ns-llmbadge mock" title="The default router is a deterministic mock — it ignores the model name. Add a real key + router in ⚙ settings.">⚠ MOCK LLM — no real model</div>`
+        ? `<div class="ns-llmbadge mock" title="The default router is a deterministic mock. It ignores the model name. Add a real key + router in ⚙ settings.">MOCK LLM: no real model</div>`
         : needsByok
           ? `<div class="ns-llmbadge error" title="${escapeHtml(setupMessage)}">API key required</div>`
-        : `<div class="ns-llmbadge pending" title="Configured router: ${escapeHtml(engine.top?.llm?.baseUrl || "")}. It will be verified by the first response.">LLM configured — awaiting verification</div>`}
+        : `<div class="ns-llmbadge pending" title="Configured router: ${escapeHtml(engine.top?.llm?.baseUrl || "")}. It will be verified by the first response.">LLM configured: awaiting verification</div>`}
       <div class="ns-breadcrumb" id="ns-breadcrumb">${escapeHtml(location.host)}</div>
       <button class="ns-devtoggle" id="ns-devtoggle" title="Show the technical execution trace">⚙ Developer</button>
     </div>`;
@@ -545,17 +545,17 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
         if (badge) {
           if (ev.status === "error") {
             badge.className = "ns-llmbadge error";
-            badge.textContent = "LLM ERROR — not verified";
+            badge.textContent = "LLM ERROR: not verified";
             badge.title = ev.error || "The configured LLM request failed.";
           } else if (ev.mock) {
             if (!engine.mockLLM) {
               routingViolation = true;
               badge.className = "ns-llmbadge error";
-              badge.textContent = "LLM ROUTING ERROR — peer used mock";
+              badge.textContent = "LLM ROUTING ERROR: peer used mock";
               badge.title = `A model call from ${ev.origin || "a linked network"} reached the mock router.`;
             } else {
               badge.className = "ns-llmbadge mock";
-              badge.textContent = "⚠ MOCK LLM — no real model";
+              badge.textContent = "MOCK LLM: no real model";
               badge.title = "The endpoint returned the nsDeploy mock model.";
             }
           } else if (routingViolation) {
@@ -568,7 +568,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
             badge.className = "ns-llmbadge real";
             const requestedModel = ev.model || engine.modelOverride || "unknown";
             badge.textContent = requestedModel === "unknown"
-              ? "LLM active — provider omitted model"
+              ? "LLM active: provider omitted model"
               : `LLM active (requested: ${requestedModel})`;
             badge.title = "The configured non-mock router returned a successful response, but the provider did not identify the actual model.";
           }
@@ -665,7 +665,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       if (!result) throw new Error("The agent turn ended without a result.");
       turnStatusController.finalAnswerStarted();
       const clean = visibleText(result.text);
-      // Always show the cleaned text — never the raw answer or retained streamed text
+      // Always show the cleaned text, never the raw answer or retained streamed text
       // (which could be an AAOSA envelope / cruse-ui JSON). Empty is fine: widgets carry the turn.
       if (!currentBot) currentBot = addBubble(msgs, "bot", clean);
       renderMarkdown(currentBot, clean);
@@ -862,7 +862,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   renderANodes();
 
   // NB: we deliberately do NOT fetch peer manifests here to pretty-up the labels.
-  // That would contact partner origins on page load — before the user has consented
+  // That would contact partner origins on page load, before the user has consented
   // to anything. Partner nodes show the name and address from this page's own config
   // until the user approves a call and resolveRemote fetches the peer; the label
   // is then updated from that already-fetched metadata (see the remote_fetch "end"
@@ -897,7 +897,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       }
     } else if (ev.phase === "end" && ev.kind === "remote_fetch") {
       // The peer was just fetched (after the user consented). Upgrade its label
-      // from the now-available published brand — no pre-consent network call.
+      // from the now-available published brand, with no pre-consent network call.
       const host = ev.peerOrigin;
       const meta = ensureRemoteNode(host, { brand: ev.brand, network: ev.network });
       if (meta) {
@@ -911,7 +911,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     } else if (ev.phase === "end" && ev.kind === "run") {
       for (const k of nodeStatus.keys()) if (nodeStatus.get(k) === "active") nodeStatus.set(k, "done");
       statusEl.classList.remove("busy");
-      statusText.textContent = "Done — see your answer on the left.";
+      statusText.textContent = "Done. See your answer on the left.";
       renderANodes();
     }
   });
@@ -1241,7 +1241,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       hintEl.textContent = `⚠ This router is the MOCK (ignores your key). It will be switched to the real proxy ${byokRouter || ""} when you save.`;
     } else if (isMockRouter(routerEl.value.trim())) {
       hintEl.className = "ns-hint";
-      hintEl.textContent = `Mock router (no key needed). To use a real LLM, enter a key — it will route via ${byokRouter || "the proxy"}.`;
+      hintEl.textContent = `Mock router (no key needed). To use a real LLM, enter a key. It will route via ${byokRouter || "the proxy"}.`;
     } else {
       hintEl.className = "ns-hint";
       const viaThisSite = !staticMode && !!byokRouter
@@ -1539,7 +1539,7 @@ function visibleText(s) {
 // Name/Inquiry (and Response/Requirements/…), sometimes wrapped in <tool_response>
 // tags. Only the human-facing parts are meant for the user; the rest is inter-agent
 // protocol the framework normally unwraps. Surface that and drop the envelope/tags so
-// they never leak into the chat. Applied only at display time — inter-agent results
+// they never leak into the chat. Applied only at display time. Inter-agent results
 // keep their structure.
 function unwrapAaosa(s) {
   if (!s) return s;
@@ -1553,7 +1553,7 @@ function unwrapAaosa(s) {
   if (!obj || obj.Mode === undefined || (obj.Name === undefined && obj.Inquiry === undefined)) return t;
   // Fulfill / clarify mode: the human-facing answer.
   if (typeof obj.Response === "string" && obj.Response.trim()) return obj.Response.trim();
-  // Determine mode: a request for info — surface the requirement prompts as a question.
+  // Determine mode: a request for info. Surface the requirement prompts as a question.
   if (Array.isArray(obj.Requirements)) {
     const qs = obj.Requirements.map((r) => r && (r.description || r.title)).filter(Boolean);
     if (qs.length) return qs.join("\n");
@@ -1591,7 +1591,7 @@ function renderField(fid, key, f, req) {
   if (enumVals.length && ui.widget === "radio") {
     ctl = `<div class="ns-w-radio">` + enumVals.map((v, i) => `<label><input type="radio" name="${fid}" value="${v}"><span>${enumLabels[i]}</span></label>`).join("") + `</div>`;
   } else if (enumVals.length) {
-    ctl = `<select data-field="${fid}"><option value="">—</option>` + enumVals.map((v, i) => `<option value="${v}">${enumLabels[i]}</option>`).join("") + `</select>`;
+    ctl = `<select data-field="${fid}"><option value="">Select</option>` + enumVals.map((v, i) => `<option value="${v}">${enumLabels[i]}</option>`).join("") + `</select>`;
   } else if (f.type === "boolean") {
     ctl = `<label class="ns-w-toggle"><input type="checkbox" data-field="${fid}"> Yes</label>`;
   } else if (f.type === "array" && itemVals.length) {
@@ -1726,7 +1726,7 @@ function renderWidget(container, spec, onSubmit, turnId) {
     card.querySelector("form").addEventListener("submit", (e) => {
       e.preventDefault();
       const vals = collectForm(card, entries);
-      const summary = (spec.title ? `${spec.title} — ` : "") +
+      const summary = (spec.title ? `${spec.title}: ` : "") +
         Object.entries(vals).filter(([, v]) => v !== "" && v != null && !(Array.isArray(v) && v.length === 0))
           .map(([k, v]) => `${props[k]?.title || k}: ${Array.isArray(v) ? v.join(", ") : v}`).join("; ");
       submit(summary || "(submitted)", { values: vals });
@@ -1795,7 +1795,7 @@ function rowLabel(ev) {
     case "agent": detail = `${escapeHtml(ev.agent)} <span class="ns-meta">@ ${escapeHtml(ev.origin || "")}</span>`; break;
     case "model_call": {
       const via = ev.routerHost ? ` via ${escapeHtml(ev.routerHost)}` : "";
-      const flag = ev.mock ? ' <span style="color:#b45309;font-weight:700">[MOCK — not a real LLM]</span>' : "";
+      const flag = ev.mock ? ' <span style="color:#b45309;font-weight:700">[MOCK: not a real LLM]</span>' : "";
       detail = `${escapeHtml(ev.model || "")}${flag} <span class="ns-meta">${via} · key: ${escapeHtml(ev.keySource || "")}</span>`;
       break;
     }
