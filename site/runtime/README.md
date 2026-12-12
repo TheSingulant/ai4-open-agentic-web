@@ -7,6 +7,8 @@ It is a copy of the [nsdeploy](https://github.com/cognizant-ai-lab/nsdeploy) bro
 runtime (Apache 2.0, see `LICENSE.txt`) at nsdeploy commit `53a787c` (2026-11-11), with
 the edits listed below.
 
+User-facing punctuation in this copy. `ui.js`, `action-transport.js` and `actions.js` use a colon, a comma, or the word "to" where an em dash or an en dash used to appear, including their comments. The confirmation dialog separates an action and its origin with a colon. A timeout error says "from 100 to 300000". Agent behavior is unchanged. Comments in the other runtime files are the upstream text.
+
 Why it is edited. A site's page has its own functions, called actions, like a room
 search. nsdeploy's runtime does not let an agent use them as tools. The agent can only
 offer a button or form. The visitor must click it and, by default, confirm the action.

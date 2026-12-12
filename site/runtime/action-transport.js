@@ -42,7 +42,7 @@ export function reviewActions(items, title = "Review actions") {
     // Start at the top of the dialog, on an element that Enter cannot activate.
     heading.tabIndex = -1; heading.autofocus = true;
     const details = document.createElement("pre"); details.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere";
-    details.textContent = items.map(i => `${i.action} — ${i.origin} (${i.effect})\n${i.description || ""}\n${JSON.stringify(i.arguments, null, 2)}`).join("\n\n");
+    details.textContent = items.map(i => `${i.action}: ${i.origin} (${i.effect})\n${i.description || ""}\n${JSON.stringify(i.arguments, null, 2)}`).join("\n\n");
     const yes = document.createElement("button"); yes.textContent = "Confirm actions";
     const no = document.createElement("button"); no.textContent = "Cancel";
     // close() returns focus to where the visitor was, such as the chat input.

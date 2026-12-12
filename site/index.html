@@ -3,60 +3,163 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Singulant | Names for AI agents</title>
-  <meta name="description" content="Check the public control record of an .ai4 name, step by step, in your own browser. An open agentic website by The Singulant.">
-  <meta name="robots" content="noindex">
+  <title>Name Desk | The Singulant</title>
+  <meta name="description" content="Check the public control record of an .ai4 name, step by step, in your browser. An open agentic website by The Singulant.">
+  <meta name="theme-color" content="#050d08">
+  <link rel="canonical" href="https://names.thesingulant.ai/">
+  <link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:site_name" content="The Singulant">
+  <meta property="og:title" content="Name Desk | The Singulant">
+  <meta property="og:description" content="Check the public control record of an .ai4 name, step by step, in your browser. An open agentic website by The Singulant.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://names.thesingulant.ai/">
+  <meta property="og:image" content="https://names.thesingulant.ai/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Singulant mark beside the words Name Desk">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Name Desk | The Singulant">
+  <meta name="twitter:description" content="Check the public control record of an .ai4 name, step by step, in your browser.">
+  <meta name="twitter:image" content="https://names.thesingulant.ai/og-image.png">
+  <meta name="twitter:image:alt" content="The Singulant mark beside the words Name Desk">
   <link rel="stylesheet" href="css/site.css">
   <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/judge-demo.js"></script>
   <script type="module" src="site.js"></script>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to the check</a>
   <header class="top">
-    <a class="brand" href="./">The <span>S</span>ingulant</a>
+    <a class="brand" href="./">
+      <img src="brand/singulant-mark.png" width="64" height="64" alt="">
+      <span class="brand-text">
+        <span class="brand-name">The Singulant</span>
+        <span class="brand-product">Name Desk</span>
+      </span>
+    </a>
     <nav aria-label="Sections">
       <a href="#check">Check a name</a>
-      <a href="#assistant">Ask</a>
+      <a href="#assistant">Judge demo</a>
+      <a href="#impact">Why it matters</a>
       <a href="#how">How it works</a>
       <a href="#agents">For agent sites</a>
     </nav>
   </header>
 
-  <main>
+  <main id="main">
     <section class="hero" id="check" aria-labelledby="hero-heading">
+      <p class="kicker">Public checks for AI agent names</p>
       <h1 id="hero-heading">Who is this agent?</h1>
-      <p class="lede">An .ai4 name is a public name for an AI agent. Type one, and this page checks its public record in your browser and shows every step.</p>
-      <form id="check-form" autocomplete="off">
-        <label for="name-input">An .ai4 name</label>
-        <div class="row">
-          <input id="name-input" name="name" type="text" inputmode="url" spellcheck="false" autocapitalize="none" placeholder="example-agent.ai4" required>
-          <button type="submit">Check the name</button>
+      <p class="lede">An .ai4 name is a public name for an AI agent. Type one. Name Desk reads its control record in your browser, compares the SHA-256 fingerprints, and shows every step.</p>
+      <p class="next-step"><a href="#assistant">Open the Judge Demo</a>. It runs the page tools with no API key. Live model mode is there when you want to bring your own key.</p>
+
+      <div class="check-card">
+        <h2 class="check-title">Check a name</h2>
+        <form id="check-form" autocomplete="off">
+          <label for="name-input">An .ai4 name</label>
+          <div class="row">
+            <input id="name-input" name="name" type="text" inputmode="url" spellcheck="false" autocapitalize="none" placeholder="architect.ai4" required>
+            <button type="submit">Check the name</button>
+          </div>
+        </form>
+        <p class="examples-label" id="examples-label">One-click examples, three different outcomes</p>
+        <ul class="examples" aria-labelledby="examples-label">
+          <li>
+            <button type="button" class="chip" data-name="architect.ai4">
+              <span class="chip-kicker">Live verified</span>
+              <span class="chip-name">architect.ai4</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="chip" data-name="name-desk-unregistered-example.ai4">
+              <span class="chip-kicker">Unregistered name</span>
+              <span class="chip-name">name-desk-unregistered-example.ai4</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="chip" data-name="not a name">
+              <span class="chip-kicker">Malformed format</span>
+              <span class="chip-name">not a name</span>
+            </button>
+          </li>
+        </ul>
+        <div id="result" aria-live="polite"></div>
+        <div class="recent">
+          <h3>Checked in this visit</h3>
+          <div id="recent"></div>
+          <button type="button" id="clear-recent" class="quiet">Clear the list</button>
         </div>
-      </form>
-      <p class="chips">Try: <button type="button" class="chip" data-name="architect.ai4">architect.ai4</button> <button type="button" class="chip" data-name="example-agent.ai4">example-agent.ai4</button></p>
-      <div id="result" aria-live="polite"></div>
-      <div class="recent">
-        <h2>Checked in this visit</h2>
-        <div id="recent"></div>
-        <button type="button" id="clear-recent" class="quiet">Clear the list</button>
       </div>
     </section>
 
     <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-      <h2 id="assistant-heading">Ask about a name</h2>
-      <p>The assistant runs in your browser. It can check a name for you with the same steps as the button above, and explain what a result means.</p>
-      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. Nothing on this page can be bought, signed or changed, so there is nothing to confirm.</p>
-      <p id="assistant-status" role="status">Connecting the assistant ... If this message stays, the assistant could not load. You can still use the page directly.</p>
-      <div id="agent-app">
-        <div data-ns-slot="header"></div>
-        <div class="assistant-panels">
-          <div data-ns-slot="chat"></div>
-          <div data-ns-slot="agents"></div>
+      <p class="kicker">Agent on this page</p>
+      <h2 id="assistant-heading">Ask the name desk</h2>
+      <p class="lede">The same three tools answer here: <code>get_site_facts</code>, <code>check_name</code> and <code>clear_recent_checks</code>. Judge Demo calls them in your browser, with no API key. Live model keeps the Open Agentic Web runtime and a key you bring.</p>
+
+      <div class="mode-switch" role="tablist" aria-label="Assistant mode">
+        <button type="button" id="mode-demo" role="tab" aria-selected="true" aria-controls="judge-demo" tabindex="0">Interactive Judge Demo</button>
+        <button type="button" id="mode-live" role="tab" aria-selected="false" aria-controls="live-assistant" tabindex="-1">Live model, your key</button>
+      </div>
+
+      <div id="judge-demo" role="tabpanel" aria-labelledby="mode-demo">
+        <h3>Interactive Judge Demo</h3>
+        <p>No API key. Choose a prompt, or type a matching question. Each one calls the real page tool and shows the steps it returned. Nothing is simulated, and nothing is sent to an AI provider.</p>
+        <div class="prompt-grid" id="demo-prompts"></div>
+        <form id="demo-form" autocomplete="off">
+          <label for="demo-input">Or type a matching question</label>
+          <div class="row">
+            <input id="demo-input" name="question" type="text" spellcheck="false" autocapitalize="none" placeholder="Who is architect.ai4?">
+            <button type="submit">Run in the demo</button>
+          </div>
+        </form>
+        <p id="demo-status" class="sr-only" role="status"></p>
+        <div id="demo-transcript" aria-live="polite">
+          <p class="quiet">Choose a prompt. The tool trace appears here, including each step the page reports.</p>
         </div>
-        <div data-ns-slot="settings"></div>
+      </div>
+
+      <div id="live-assistant" role="tabpanel" aria-labelledby="mode-live" hidden>
+        <h3>Live model, your key</h3>
+        <p>Your messages and this page's data go to the AI provider you choose in the settings below. Nothing on this page can be bought, signed or changed, so there is nothing to confirm.</p>
+        <p id="assistant-status" role="status">Starting the live runtime.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
       </div>
     </section>
 
+    <section id="impact" aria-labelledby="impact-heading">
+      <p class="kicker">Why it matters</p>
+      <h2 id="impact-heading">Why verifiable AI agent names matter</h2>
+      <p class="lede">A name in a chat window is a claim. An .ai4 name can be evidence.</p>
+      <div class="impact-grid">
+        <article>
+          <h3>Anyone can claim a name</h3>
+          <p>Agents already speak for companies and ask people to trust them. A display name is not a record. Without a check, the name is just text the agent typed.</p>
+        </article>
+        <article>
+          <h3>A public record anyone can read</h3>
+          <p>The Singulant publishes a control record for an .ai4 name: which agent key may carry it, under which referee key, and until when. The files and their SHA-256 fingerprints are public, on Polygon. This page reads them in the visitor's browser and shows every step.</p>
+        </article>
+        <article>
+          <h3>Trust other agents can reuse</h3>
+          <p>The same check is an open agent network. Another agent site can ask who stands behind a name, in its own visitor's browser, with no account and no hidden score. A valid record shows what the holder published. It is not a rating, and it does not prove the agent in front of you holds the key.</p>
+        </article>
+      </div>
+      <p class="impact-close">If agent names stay unverifiable, trust stays a slogan. If they are checkable in the open, people and other agents can decide with evidence. That is the public name layer <a href="https://thesingulant.ai">The Singulant</a> publishes.</p>
+    </section>
+
     <section id="how" aria-labelledby="how-heading">
+      <p class="kicker">The five reads</p>
       <h2 id="how-heading">How a check works</h2>
       <ol class="how">
         <li><strong>The name.</strong> The name is turned into its registry id on Polygon.</li>
@@ -66,13 +169,14 @@
         <li><strong>The dates.</strong> The statement says which agent key may carry the name, and until when. The page checks that it is in force now.</li>
       </ol>
       <p>A valid record shows what the holder of the name published. It is not a rating, a guarantee or insurance. It grants no permission and moves no funds.</p>
-      <p>This page does not register or sell names, connect a wallet, or sign anything. Names are registered through <a href="https://www.thesingulant.ai/" rel="noopener">thesingulant.ai</a>.</p>
+      <p>This page does not register or sell names, connect a wallet, or sign anything. Names are registered through <a href="https://thesingulant.ai">thesingulant.ai</a>.</p>
     </section>
 
     <section id="agents" aria-labelledby="agents-heading">
+      <p class="kicker">Open agentic website</p>
       <h2 id="agents-heading">For other agent sites</h2>
-      <p>This is an open agentic website. Its agent network is public data, and any agent site can load and run it in its own visitor's browser.</p>
-      <ul>
+      <p>Its agent network is public data. Any agent site can load and run it in its own visitor's browser.</p>
+      <ul class="agent-links">
         <li>Manifest: <a href="agent-manifest.json">agent-manifest.json</a></li>
         <li>Network definition: <a href="ai4_name_desk.network.json">ai4_name_desk.network.json</a></li>
         <li>Network address: this page's folder, followed by <code>ai4_name_desk</code></li>
