@@ -98,7 +98,13 @@ How to work:
 - If the visitor gives something that is not an .ai4 name, say so and show the form a name takes.
 {cruse_rules}
 """,
-            "tools": ["record_explainer"]
+            # Website actions this agent calls. It gets only the ones listed here.
+            "tools": [
+                "website_get_site_facts",
+                "website_check_name",
+                "website_clear_recent_checks",
+                "record_explainer"
+            ]
         },
         {
             "name": "record_explainer",
@@ -124,7 +130,8 @@ How to work:
 - Then say what the result shows and what it does not show. For a valid record, use website_get_site_facts to quote what a valid record shows and does not show.
 - Return short plain text. Do not ask the visitor questions yourself.
 """,
-            "tools": []
+            # These instructions name website_get_site_facts, so it is listed here.
+            "tools": ["website_get_site_facts"]
         }
     ]
 }
