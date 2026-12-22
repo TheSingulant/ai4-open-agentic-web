@@ -19,6 +19,6 @@ The page opens on Interactive Judge Demo. Curated prompts, and questions that ma
 ## What is ours and what is not
 
 - New for this entry: everything under `site/` except `site/runtime/`, and everything under `tests/`.
-- `site/runtime/` is the browser runtime from the Open Agentic Web project, github.com/cognizant-ai-labs/agentic-web, under Apache 2.0 (see `site/runtime/LICENSE.txt`). As `site/runtime/README.md` explains, that copy is the nsdeploy browser runtime plus the edits listed there, so an agent can call this page's functions as tools. This entry keeps that behavior. It only changes punctuation in `ui.js`, `action-transport.js` and `actions.js`, so text a visitor can see has no em dash or en dash.
+- `site/runtime/` is an unmodified copy of `skills/agentify-website/runtime` from github.com/cognizant-ai-labs/agentic-web at commit `c664b0f2a7b8bb9a7d2a82468dfe474c4725001a`, under Apache 2.0 (see `site/runtime/LICENSE.txt`). This entry does not change those files.
 - `tests/fixtures/` holds copies of two public files published at thesingulant.ai.
 - No code comes from any private repository. No keys or secrets are in this repository.

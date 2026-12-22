@@ -69,16 +69,13 @@ test("the page is launch-ready and carries the Singulant mark", () => {
   }
 });
 
-test("our files and the edited runtime files have no em dash or en dash", () => {
+test("our files have no em dash or en dash", () => {
   const files = [
     "README.md",
     "site/index.html",
     "site/site.js",
     "site/site-actions.js",
-    "site/runtime/README.md",
-    "site/runtime/ui.js",
-    "site/runtime/action-transport.js",
-    "site/runtime/actions.js",
+    "site/ai4_name_desk.hocon",
     ...walk("site/css"),
     ...walk("site/js"),
     ...walk("tests"),
@@ -88,6 +85,4 @@ test("our files and the edited runtime files have no em dash or en dash", () => 
     assert.equal(text.includes("\u2014"), false, file);
     assert.equal(text.includes("\u2013"), false, file);
   }
-  const dialog = readFileSync(new URL("../site/runtime/action-transport.js", import.meta.url), "utf8");
-  assert.match(dialog, /\$\{i\.action\}: \$\{i\.origin\}/);
 });
