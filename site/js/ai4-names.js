@@ -14,7 +14,11 @@ import { keccak256, toHex, fromHex } from "./keccak.js";
 export const CHAIN = "eip155:137";
 export const REGISTRY = "0xa9a6A3626993D487d2Dbda3173cf58cA1a9D9e9f";
 export const RECORD_KEYS = ["ai4.control", "ai4.control.sha256"];
-export const DEFAULT_RPC_URLS = ["https://polygon-bor-rpc.publicnode.com", "https://polygon.drpc.org"];
+export const DEFAULT_RPC_URLS = [
+  "https://polygon-bor-rpc.publicnode.com",
+  "https://polygon.drpc.org",
+  "https://polygon.gateway.tenderly.co",
+];
 export const DEFAULT_FILE_ORIGINS = ["https://www.thesingulant.ai"];
 export const MAX_FILE_BYTES = 65536;
 export const STATEMENT_TITLE = "AI4 name control statement v1";
@@ -159,8 +163,41 @@ async function fetchBytes(fetchFn, url) {
   return bytes;
 }
 
+function rpcErrorMessage(body) {
+  if (body && body.error && body.error.message) return String(body.error.message).slice(0, 120);
+  return "the endpoint returned no result";
+}
+
+/** True when the node answered that the contract call reverted, not that the node failed. */
+export function isExecutionRevert(body) {
+  const err = body && body.error;
+  if (!err) return false;
+  const message = String(err.message || "").toLowerCase();
+  const data = typeof err.data === "string" ? err.data.toLowerCase() : "";
+  return err.code === 3 || message.includes("execution reverted") || data.startsWith("0x08c379a0");
+}
+
+/** ownerOf reverts with this when the registry has no token for the name. */
+export function isMissingNameRevert(message) {
+  const text = String(message || "").toLowerCase();
+  return text.includes("invalid token id") || (text.includes("erc721") && text.includes("invalid token"));
+}
+
+function isZeroHolder(result) {
+  return typeof result === "string" && /^0x0{64}$/i.test(result);
+}
+
+function rememberRpc(contacted, rpcUrls) {
+  for (const rpcUrl of rpcUrls || []) {
+    const origin = new URL(rpcUrl).origin;
+    if (!contacted.includes(origin)) contacted.push(origin);
+  }
+}
+
 async function ethCall(fetchFn, rpcUrls, data) {
   let lastError = new Error("no chain endpoint is configured");
+  let revert = null;
+  const answered = [];
   for (const rpcUrl of rpcUrls) {
     try {
       const response = await fetchFn(rpcUrl, {
@@ -171,12 +208,28 @@ async function ethCall(fetchFn, rpcUrls, data) {
       });
       if (!response.ok) throw new Error(`the endpoint answered ${response.status}`);
       const body = await response.json();
-      if (body && typeof body.result === "string" && /^0x[0-9a-fA-F]*$/.test(body.result)) return { result: body.result, rpcUrl };
-      throw new Error(body && body.error && body.error.message ? String(body.error.message).slice(0, 120) : "the endpoint returned no result");
+      if (body && typeof body.result === "string" && /^0x[0-9a-fA-F]*$/.test(body.result)) {
+        answered.push(rpcUrl);
+        return { result: body.result, rpcUrl, answered };
+      }
+      if (isExecutionRevert(body)) {
+        answered.push(rpcUrl);
+        revert = { message: rpcErrorMessage(body), rpcUrl };
+        continue;
+      }
+      throw new Error(rpcErrorMessage(body));
     } catch (error) {
       lastError = error;
     }
   }
+  if (revert) {
+    const error = new Error(revert.message);
+    error.reverted = true;
+    error.rpcUrl = revert.rpcUrl;
+    error.answered = answered;
+    throw error;
+  }
+  lastError.answered = answered;
   throw lastError;
 }
 
@@ -186,7 +239,7 @@ async function ethCall(fetchFn, rpcUrls, data) {
  * @param {string} input  A name such as "architect.ai4".
  * @param {object} options  fetchFn, rpcUrls, fileOrigins and now (a Date) can be supplied; tests do.
  * @returns {Promise<object>} {name, verdict, summary, steps, facts, contacted, checkedAt}
- *   verdict is one of: "valid", "not_valid", "no_record", "not_a_name", "could_not_check".
+ *   verdict is one of: "valid", "not_valid", "no_record", "not_registered", "not_a_name", "could_not_check".
  */
 export async function checkName(input, options = {}) {
   const fetchFn = options.fetchFn || globalThis.fetch.bind(globalThis);
@@ -211,18 +264,44 @@ export async function checkName(input, options = {}) {
   facts.token_id = tokenIdOf(name);
   step("name", "Read the name", "pass", `${name} has registry id ${facts.token_id}.`);
 
+  const readFailed = (error) => {
+    const reason = error && error.message ? String(error.message).slice(0, 120) : "the endpoint did not answer";
+    step("chain", "Read the public record on Polygon", "fail", `Could not read the public record: ${reason}. Try again.`);
+    return finish("could_not_check", "The public record could not be read just now. Try again.");
+  };
+  const notRegistered = (rpcUrlsAnswered) => {
+    rememberRpc(contacted, rpcUrlsAnswered);
+    step("chain", "Read the public record on Polygon", "fail", `${name} is not registered. The registry has no token for this name.`);
+    return finish("not_registered", `${name} is not registered.`);
+  };
+
   let records;
   try {
-    const owner = await ethCall(fetchFn, rpcUrls, ownerOfCall(facts.token_id));
-    contacted.push(new URL(owner.rpcUrl).origin);
-    if (owner.result.length !== 66) throw new Error("the name is not registered, or the endpoint could not read it");
+    let owner;
+    try {
+      owner = await ethCall(fetchFn, rpcUrls, ownerOfCall(facts.token_id));
+    } catch (error) {
+      if (error && error.reverted && isMissingNameRevert(error.message)) return notRegistered(error.answered);
+      rememberRpc(contacted, error && error.answered);
+      return readFailed(error);
+    }
+    rememberRpc(contacted, owner.answered || [owner.rpcUrl]);
+    if (isZeroHolder(owner.result)) return notRegistered(owner.answered || [owner.rpcUrl]);
+    if (owner.result.length !== 66) return readFailed(new Error("the endpoint returned an owner value this page could not read"));
     facts.holder = "0x" + owner.result.slice(26);
-    const many = await ethCall(fetchFn, [owner.rpcUrl], getManyCall(RECORD_KEYS, facts.token_id));
+    const manyUrls = [owner.rpcUrl, ...rpcUrls.filter((url) => url !== owner.rpcUrl)];
+    let many;
+    try {
+      many = await ethCall(fetchFn, manyUrls, getManyCall(RECORD_KEYS, facts.token_id));
+    } catch (error) {
+      rememberRpc(contacted, error && error.answered);
+      return readFailed(error);
+    }
+    rememberRpc(contacted, many.answered || [many.rpcUrl]);
     records = decodeStringArray(many.result);
-    if (records.length !== RECORD_KEYS.length) throw new Error("the registry returned an unexpected number of records");
+    if (records.length !== RECORD_KEYS.length) return readFailed(new Error("the registry returned an unexpected number of records"));
   } catch (error) {
-    step("chain", "Read the public record on Polygon", "fail", `Could not read it: ${error.message}.`);
-    return finish("could_not_check", "The public record could not be read just now, so nothing was checked.");
+    return readFailed(error);
   }
   [facts.control_url, facts.control_sha256] = records;
   if (!facts.control_url && !facts.control_sha256) {
@@ -259,7 +338,7 @@ export async function checkName(input, options = {}) {
   };
 
   const manifestText = await fetchChecked("manifest", "Fetch the manifest and compare its fingerprint", facts.control_url, facts.control_sha256);
-  if (manifestText === undefined) return finish("could_not_check", "A published file could not be fetched just now.");
+  if (manifestText === undefined) return finish("could_not_check", "A published file could not be fetched just now. Try again.");
   if (manifestText === null) return finish("not_valid", "The manifest does not match the record on the name.");
   const parsedManifest = parseManifest(manifestText);
   if (!parsedManifest.ok || parsedManifest.manifest.subject.name !== name) {
@@ -271,7 +350,7 @@ export async function checkName(input, options = {}) {
   step("manifest_content", "Read the manifest", "pass", `It is about ${name} and names a statement at ${facts.statement_url}.`);
 
   const statementText = await fetchChecked("statement", "Fetch the statement and compare its fingerprint", facts.statement_url, facts.statement_sha256);
-  if (statementText === undefined) return finish("could_not_check", "A published file could not be fetched just now.");
+  if (statementText === undefined) return finish("could_not_check", "A published file could not be fetched just now. Try again.");
   if (statementText === null) return finish("not_valid", "The statement does not match the manifest.");
   const parsed = parseStatement(statementText);
   const problem = !parsed.ok ? parsed.reason

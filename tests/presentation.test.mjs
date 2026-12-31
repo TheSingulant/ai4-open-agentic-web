@@ -18,6 +18,7 @@ test("badges, timestamps and fingerprints stay explicit", () => {
   assert.equal(badgeForVerdict("no_record"), "warn");
   assert.equal(badgeForVerdict("could_not_check"), "warn");
   assert.equal(badgeForVerdict("not_valid"), "fail");
+  assert.equal(badgeForVerdict("not_registered"), "fail");
   assert.equal(badgeForVerdict("not_a_name"), "fail");
   assert.equal(badgeForStep({ status: "pass", id: "chain" }, "no_record"), "warn");
   assert.equal(badgeForStep({ status: "pass", id: "name" }, "valid"), "pass");
