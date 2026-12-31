@@ -29,12 +29,22 @@ function world(overrides = {}) {
     w.log.push({ url: String(url), method: init.method || "GET", credentials: init.credentials, body: init.body });
     if (init.method === "POST") {
       if (w.rpcDown) throw new TypeError("network error");
+      if (Array.isArray(w.downUrls) && w.downUrls.includes(String(url))) throw new TypeError("network error");
       const call = JSON.parse(init.body).params[0];
       assert.equal(call.to, names.REGISTRY);
+      const revert = () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({ jsonrpc: "2.0", id: 1, error: { code: 3, message: "execution reverted: ERC721: invalid token ID" } }),
+      });
       let result;
-      if (call.data === names.ownerOfCall(TOKEN)) result = w.owner ? "0x" + w.owner.padStart(64, "0") : "0x";
-      else if (call.data === names.getManyCall(names.RECORD_KEYS, TOKEN)) result = "0x" + (32).toString(16).padStart(64, "0") + names.encodeStringArray(w.records);
-      else result = "0x";
+      if (call.data.startsWith("0x6352211e")) {
+        if (w.emptyOwner) result = "0x";
+        else if (!w.owner || call.data !== names.ownerOfCall(TOKEN)) return revert();
+        else result = "0x" + w.owner.padStart(64, "0");
+      } else if (call.data === names.getManyCall(names.RECORD_KEYS, TOKEN)) {
+        result = "0x" + (32).toString(16).padStart(64, "0") + names.encodeStringArray(w.records);
+      } else result = "0x";
       return { ok: true, status: 200, json: async () => ({ jsonrpc: "2.0", id: 1, result }) };
     }
     const bytes = w.files[String(url)];
@@ -104,7 +114,8 @@ test("every way of being wrong fails closed at the right step", async () => {
   const cases = [
     ["not a name", { }, "architect.eth", "not_a_name", ["name"]],
     ["chain unreachable", { rpcDown: true }, undefined, "could_not_check", ["chain"]],
-    ["name not registered", { owner: null }, undefined, "could_not_check", ["chain"]],
+    ["name not registered", { owner: null }, undefined, "not_registered", ["chain"]],
+    ["owner read returned nothing", { emptyOwner: true }, undefined, "could_not_check", ["chain"]],
     ["no record set", { records: ["", ""] }, undefined, "no_record", []],
     ["record hash malformed", { records: [MANIFEST_URL, "0x" + MANIFEST_SHA] }, undefined, "not_valid", ["manifest"]],
     ["record hash differs", { records: [MANIFEST_URL, "0".repeat(64)] }, undefined, "not_valid", ["manifest"]],
@@ -120,6 +131,44 @@ test("every way of being wrong fails closed at the right step", async () => {
     assert.equal(report.verdict, verdict, label);
     assert.deepEqual(failed(report), failedSteps, label);
     assert.notEqual(report.verdict, "valid", label);
+    if (verdict === "not_registered") {
+      assert.match(report.summary, /not registered/);
+      assert.match(report.steps.find((s) => s.id === "chain").detail, /not registered/);
+    }
+    if (verdict === "could_not_check" && failedSteps.includes("chain")) {
+      assert.match(report.summary, /Try again/);
+    }
+  }
+});
+
+test("an unregistered name is reported as not registered, not as a failed read", async () => {
+  const report = await world({ owner: null }).check("sleek.ai4");
+  assert.equal(report.verdict, "not_registered");
+  assert.equal(report.summary, "sleek.ai4 is not registered.");
+  assert.equal(report.facts.token_id, names.tokenIdOf("sleek.ai4"));
+  assert.equal(report.steps[1].detail.includes("Could not read"), false);
+  assert.deepEqual(report.contacted, ["https://rpc.test"]);
+});
+
+test("an unregistered read tries each public RPC and records every one that answered", async () => {
+  const w = world({ owner: null });
+  const report = await w.check("sleek.ai4", { rpcUrls: ["https://rpc.one", "https://rpc.two"] });
+  assert.equal(report.verdict, "not_registered");
+  assert.deepEqual(report.contacted, ["https://rpc.one", "https://rpc.two"]);
+});
+
+test("a down endpoint falls back to the next public RPC", async () => {
+  const w = world({ downUrls: ["https://rpc.down"] });
+  const report = await w.check("architect.ai4", { rpcUrls: ["https://rpc.down", "https://rpc.test"] });
+  assert.equal(report.verdict, "valid");
+  assert.deepEqual(report.contacted, ["https://rpc.test", "https://www.thesingulant.ai"]);
+});
+
+test("every configured chain endpoint is a free public https URL", () => {
+  assert.ok(names.DEFAULT_RPC_URLS.length >= 2);
+  for (const url of names.DEFAULT_RPC_URLS) {
+    assert.equal(url.startsWith("https://"), true, url);
+    assert.equal(/api[_-]?key|apikey=/i.test(url), false, url);
   }
 });
 

@@ -190,6 +190,7 @@ const VERDICT_WORDS = {
   valid: "Valid control record",
   not_valid: "Not valid",
   no_record: "No control record",
+  not_registered: "Not registered",
   not_a_name: "Not an .ai4 name",
   could_not_check: "Could not check",
 };

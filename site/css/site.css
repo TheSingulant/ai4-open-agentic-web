@@ -220,7 +220,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .timeline-titles h3 { margin: 2px 0 0; font-size: clamp(1.4rem, 3vw, 1.9rem); overflow-wrap: anywhere; }
 .verdict { margin: 0; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.78rem; color: var(--warn); }
 .verdict-valid .verdict { color: var(--pass); }
-.verdict-not_valid .verdict, .verdict-not_a_name .verdict { color: var(--fail); }
+.verdict-not_valid .verdict, .verdict-not_a_name .verdict, .verdict-not_registered .verdict { color: var(--fail); }
 .verdict-no_record .verdict, .verdict-could_not_check .verdict { color: var(--warn); }
 .timeline-stamp { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
 .summary { font-size: 1.08rem; }
